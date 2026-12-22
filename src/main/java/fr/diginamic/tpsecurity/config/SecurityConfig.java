@@ -1,6 +1,8 @@
 package fr.diginamic.tpsecurity.config;
 
 import fr.diginamic.tpsecurity.security.JwtAuthenticationFilter;
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -89,6 +91,8 @@ public class SecurityConfig {
                 // TP06 : toutes les routes demandent une authentification,
                 // les droits fins sont gérés par @Secured dans les contrôleurs
                 .authorizeHttpRequests(auth -> auth
+                        // Laisse passer le dispatch interne vers /error pour conserver les vrais codes 401/403
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         // TP09 : /login doit rester accessible pour obtenir un JWT
                         .requestMatchers("/login").permitAll()
                         // TP08 : les requêtes preflight OPTIONS envoyées par le navigateur
@@ -97,7 +101,11 @@ public class SecurityConfig {
                 )
 
                 // TP09 : enregistre notre filtre JWT avant le filtre standard Spring
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+
+                // Sans JWT valide, on renvoie 401 (non authentifié) et non 403
+                .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) ->
+                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Non authentifié")));
 
         // Note TP01 à TP08 : la chaîne utilisait http.httpBasic(Customizer.withDefaults())
         // et les sessions HTTP (cookie JSESSIONID). Le mécanisme est remplacé par le JWT au TP09.

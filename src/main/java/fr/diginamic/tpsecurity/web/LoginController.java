@@ -3,7 +3,7 @@ package fr.diginamic.tpsecurity.web;
 import fr.diginamic.tpsecurity.dto.LoginRequest;
 import fr.diginamic.tpsecurity.security.JwtUtil;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -27,7 +27,7 @@ public class LoginController {
     }
 
     @PostMapping("/login")
-    public String login(@RequestBody LoginRequest req) {
+    public String login(@RequestBody LoginRequest req) throws Exception {
 
         // Déclenche la vérification du mot de passe avec UserDetailsService
         config.getAuthenticationManager()
