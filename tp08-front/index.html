@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+  <body>
+    <button id="btn">Appeler API</button>
+    <pre id="out"></pre>
+
+    <script>
+      document.getElementById("btn").onclick = async () => {
+        try {
+          const res = await fetch("http://localhost:8080/villes", {
+            method: "GET",
+            headers: {
+              "Authorization": "Bearer FAKE_TOKEN"
+            }
+          });
+          document.getElementById("out").textContent =
+            "status=" + res.status + "\n" + await res.text();
+        } catch (e) {
+          document.getElementById("out").textContent = e.toString();
+          console.error(e);
+        }
+      };
+    </script>
+  </body>
+</html>
